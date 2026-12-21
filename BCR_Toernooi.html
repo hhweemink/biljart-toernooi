@@ -811,14 +811,12 @@
       margin: 0 2px;
     }
 
-    #bcr-toernooi-app .help-inline-btn {
-      font-size: 0.85rem;
-      padding: 3px 10px;
-    }
-
-    #bcr-toernooi-app .help-inline-icon-btn {
-      transform: scale(0.9);
-      vertical-align: middle;
+    #bcr-toernooi-app .help-body :is(.help-inline-btn, .help-inline-icon-btn) {
+      min-height: 0;
+      padding: 1px 5px;
+      font-size: 0.85em;
+      line-height: 1.1;
+      vertical-align: baseline;
     }
 
     #bcr-toernooi-app .btn:hover {
@@ -1799,6 +1797,20 @@
       background: var(--kleur-kaart, #fff); color: var(--kleur-tekst, #272223);
     }
     #bcr-toernooi-app dialog.app-modal-lg { width: min(720px, calc(100% - 32px)); }
+    #bcr-toernooi-app #importParticipantsDialog { width: min(1100px, calc(100% - 32px)); max-height: 90vh; }
+    #bcr-toernooi-app #importParticipantsDialog .modal-table-wrap { max-height: 52vh; }
+    #bcr-toernooi-app #importParticipantsDialog .modal-table th,
+    #bcr-toernooi-app #importParticipantsDialog .modal-table td { text-align: left; vertical-align: middle; }
+    #bcr-toernooi-app #importParticipantsDialog .modal-table thead { position: sticky; top: 0; z-index: 1; }
+    #bcr-toernooi-app #importParticipantsDialog .import-car { width: 82px; min-width: 82px; }
+    #bcr-toernooi-app #importParticipantsDialog .import-car[aria-invalid="true"] { border-color: #b51e2d; background: #fff3f3; }
+    #bcr-toernooi-app #importParticipantsDialog tr[hidden] { display: none; }
+    #bcr-toernooi-app #importParticipantsDialog .import-status { min-width: 155px; white-space: normal; }
+    #bcr-toernooi-app #importParticipantsDialog .import-filter { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+    #bcr-toernooi-app #importParticipantsDialog .import-filter input,
+    #bcr-toernooi-app #importParticipantsDialog input[type="checkbox"] { width: auto; min-width: 0; }
+    #bcr-toernooi-app #importParticipantsDialog .app-modal-actions { flex-wrap: wrap; }
+    #bcr-toernooi-app #importParticipantsDialog .import-msg { white-space: pre-line; overflow-wrap: anywhere; }
     #bcr-toernooi-app dialog.app-modal[open] { display: flex; flex-direction: column; animation: bcrModalIn 0.16s ease-out; }
     @keyframes bcrModalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
     #bcr-toernooi-app .app-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--kleur-rand, #e5dcda); }
@@ -2215,6 +2227,12 @@
               Sorteer op caramboles
             </button>
 
+            <button type="button" id="importParticipantsBtn" class="btn btn-secondary" disabled>
+              <span class="btn-icon" aria-hidden="true">📥</span>
+              <span class="btn-label">Deelnemers importeren</span>
+            </button>
+            <input type="file" id="importParticipantsFile" accept=".csv,text/csv" style="display:none" />
+
             <button type="button" id="importPlayerDataBtn" class="btn btn-secondary">
               <span class="btn-icon" aria-hidden="true">📥</span>
               <span class="btn-label">Spelersgegevens importeren</span>
@@ -2223,6 +2241,32 @@
             <input type="file" id="importPlayerDataFile" accept=".csv,text/csv" style="display:none" />
           </div>
 
+          <dialog id="importParticipantsDialog" class="app-modal app-modal-lg" aria-labelledby="importParticipantsTitle">
+            <div class="app-modal-header">
+              <h3 id="importParticipantsTitle">Deelnemers importeren</h3>
+            </div>
+            <div class="app-modal-body">
+              <p id="importParticipantsContext"></p>
+              <p id="importParticipantsSummary" role="status"></p>
+              <label class="import-filter">
+                <input type="checkbox" id="importParticipantsMissing" />
+                Toon alleen nieuwe deelnemers zonder geldig aantal caramboles
+              </label>
+              <div class="modal-table-wrap">
+                <table class="modal-table">
+                  <thead><tr>
+                    <th>Import</th><th>Lidnr.</th><th>Naam</th><th>Car.</th><th>Bron / status</th><th>E-mail</th><th>Telefoon</th>
+                  </tr></thead>
+                  <tbody id="importParticipantsRows"></tbody>
+                </table>
+              </div>
+              <p id="importParticipantsMessage" class="import-msg app-status" role="status" hidden></p>
+            </div>
+            <div class="app-modal-actions">
+              <button id="importParticipantsCancel" type="button" class="btn btn-secondary">Annuleren</button>
+              <button id="importParticipantsSave" type="button" class="btn" disabled>Importeren</button>
+            </div>
+          </dialog>
           <div id="playerCount" class="player-count">
             Aantal deelnemers: 0
           </div>
@@ -3130,6 +3174,7 @@
       doc,
       setDoc,
       getDoc,
+      getDocFromServer,
       getDocs,
       deleteDoc,
       collection,
@@ -3407,7 +3452,7 @@
             <summary><strong>Een toernooi verwijderen</strong></summary>
             <p>Klik als admin op
               <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Verwijder toernooi</span>.
-              Kies de juiste editie en typ de toernooinaam exact over ter bevestiging.</p>
+              Kies de juiste editie en typ de toernooinaam exact over ter bevestiging. Je verwijdert daarmee ook de deelnemers, poules, wedstrijden en uitslagen van die editie.</p>
           </details>
         `,
       },
@@ -3421,6 +3466,14 @@
           <hr>
 
           <details name="info-spelers">
+            <summary><strong>Deelnemers importeren uit het inschrijfsysteem</strong></summary>
+            <p>Klik op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">📥</span> Deelnemers importeren</span> en selecteer de CSV-export met Naam, Telefoonnummer, E-mailadres en Spid (lidnummer).</p>
+            <p>Controleer de voorstellen voor te maken caramboles uit de twee gekoppelde eerdere edities. Pas de voorstellen zo nodig aan. Als er geen voorstel beschikbaar is, mag je het aantal leeg laten en na de import via Speler bewerken aanvullen. De reden wordt als opmerking opgeslagen. Bestaande deelnemers worden niet opnieuw toegevoegd. Je kunt deelnemers deselecteren. Pas na klikken op Importeren worden de geselecteerde deelnemers opgeslagen.</p>
+            <p>Dit kan alleen zolang de deelnemerslijst niet definitief is en er nog geen poules bestaan.</p>
+          </details>
+          <hr>
+
+          <details name="info-spelers">
             <summary><strong>Spelersgegevens wijzigen of importeren</strong></summary>
             <p>Klik op <span class="btn btn-secondary btn-icon-only help-inline-icon-btn" title="Speler bewerken" role="img" aria-label="Speler bewerken"><span aria-hidden="true">✏️</span></span> achter de naam om de gegevens te wijzigen. Klik op <span class="btn btn-delete btn-icon-only help-inline-icon-btn" title="Speler verwijderen" role="img" aria-label="Speler verwijderen"><span aria-hidden="true">🗑️</span></span> om een speler van de deelnemerslijst te verwijderen.</p>
             <p>Gebruik <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">📥</span> Spelersgegevens importeren</span> om de gegevens van bestaande deelnemers aan te vullen vanuit een CSV-bestand.</p>
@@ -3429,7 +3482,7 @@
 
           <details name="info-spelers">
             <summary><strong>De deelnemerslijst definitief maken</strong></summary>
-            <p>Als alle deelnemers zijn ingevoerd, klik dan op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">🔒</span> Lijst definitief maken</span>. Wil je toch nog iets wijzigen, maak dan de lijst weer beschikbaar met <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">✏️</span> Lijst bewerken</span>.</p>
+            <p>Als alle deelnemers zijn ingevoerd en iedereen een geldig aantal te maken caramboles heeft, klik dan op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">🔒</span> Lijst definitief maken</span>. Wil je toch nog iets wijzigen, maak dan de lijst weer beschikbaar met <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">✏️</span> Lijst bewerken</span>.</p>
             <p>Zodra er poules voor de 1e ronde zijn opgeslagen, kun je per deelnemer alleen het e-mailadres, het telefoonnummer en de opmerking wijzigen.</p>
           </details>
         `,
@@ -3453,7 +3506,7 @@
           <details name="info-r1poules">
             <summary><strong>De poule-indeling opslaan of wissen</strong></summary>
             <p>Controleer of alle spelers zijn ingedeeld en klik op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">💾</span> Indeling opslaan</span>. Daarna kun je op <strong>Eerste ronde · Resultaten</strong> het wedstrijdschema aanmaken.</p>
-            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Alles wissen</span> verwijder je de poule-indeling. Zodra het wedstrijdschema is aangemaakt, moet je het schema eerst wissen voordat je de indeling opnieuw kunt maken.</p>
+            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Alles wissen</span> verwijder je de poule-indeling. Is het wedstrijdschema al aangemaakt? Wis het dan eerst op <strong>Eerste ronde · Resultaten</strong>. Daar staat bij Info onder <strong>Het wedstrijdschema wissen</strong> wanneer dat kan.</p>
           </details>
           <hr>
 
@@ -3494,7 +3547,8 @@
 
           <details name="info-r1resultaten">
             <summary><strong>Het wedstrijdschema wissen</strong></summary>
-            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Wedstrijden wissen</span> verwijder je het volledige schema van deze ronde, inclusief de ingevoerde uitslagen.</p>
+            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Wedstrijden wissen</span> verwijder je het volledige schema van deze ronde. De knop is alleen beschikbaar als er een schema is en er geen uitslagen zijn opgeslagen. Wis eventuele uitslagen eerst per partij met <strong>Uitslag verwijderen</strong>.</p>
+            <p>Zijn de poules voor ronde 2 al aangemaakt? Dan is de knop voor ronde 1 ook geblokkeerd.</p>
           </details>
         `,
       },
@@ -3517,7 +3571,7 @@
           <details name="info-r2poules">
             <summary><strong>De poule-indeling opslaan of wissen</strong></summary>
             <p>Klik op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">💾</span> Indeling opslaan</span> om de indeling vast te leggen. Maak daarna op <strong>Tweede ronde · Resultaten</strong> het wedstrijdschema aan.</p>
-            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Alles wissen</span> verwijder je de poule-indeling. Zodra het wedstrijdschema is aangemaakt, moet je het schema eerst wissen voordat je de indeling opnieuw kunt maken.</p>
+            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Alles wissen</span> verwijder je de poule-indeling. Is het wedstrijdschema al aangemaakt? Wis het dan eerst op <strong>Tweede ronde · Resultaten</strong>. Daar staat bij Info onder <strong>Het wedstrijdschema wissen</strong> wanneer dat kan.</p>
           </details>
           <hr>
 
@@ -3558,7 +3612,7 @@
 
           <details name="info-r2resultaten">
             <summary><strong>Het wedstrijdschema wissen</strong></summary>
-            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Wedstrijden wissen</span> verwijder je het volledige schema van deze ronde, inclusief de ingevoerde uitslagen.</p>
+            <p>Met <span class="btn btn-delete help-inline-btn"><span aria-hidden="true">🗑️</span> Wedstrijden wissen</span> verwijder je het volledige schema van deze ronde. De knop is alleen beschikbaar als er een schema is en er geen uitslagen zijn opgeslagen. Wis eventuele uitslagen eerst per partij met <strong>Uitslag verwijderen</strong>.</p>
           </details>
         `,
       },
@@ -3654,8 +3708,10 @@
     }
 
     function notify(message, type = "info") {
-      const text = message.trim();
+      const text = String(message instanceof Error ? message.message : message ?? "").trim();
       if (!text) return;
+      const icons = { success: "✓", error: "!", info: "ℹ" };
+      if (!Object.hasOwn(icons, type)) type = "info";
       const root = document.getElementById("bcr-toernooi-app");
       const host = [...root.querySelectorAll("dialog:modal")].at(-1) || root;
       let list = host.querySelector(":scope > .toast-list");
@@ -3673,7 +3729,7 @@
       toast.className = `toast toast-${type}`;
       const icon = document.createElement("span");
       icon.setAttribute("aria-hidden", "true");
-      icon.textContent = { success: "✓", error: "!", info: "ℹ" }[type];
+      icon.textContent = icons[type];
       const content = document.createElement("span");
       content.setAttribute("role", type === "error" ? "alert" : "status");
       const close = document.createElement("button");
@@ -3835,7 +3891,7 @@
       } catch (err) {
         console.error("Fout bij uploaden moyCarTable:", err);
         if (status) {
-          setStatus(status, `Fout bij uploaden: ${err.message}`, "error");
+          setStatus(status, `Uploaden mislukt. ${err.message}`, "error");
         }
       }
     }
@@ -3927,114 +3983,6 @@
       }
     }
 
-    function fillPrevLinksSelects() {
-      const s1 = document.getElementById("prevTournament1Select");
-      const s2 = document.getElementById("prevTournament2Select");
-      if (!s1 || !s2) return;
-
-      const base1 = `<option value="">Niet gekoppeld</option>`;
-      const base2 = `<option value="">Niet gekoppeld</option>`;
-      s1.innerHTML = base1;
-      s2.innerHTML = base2;
-
-      prevLinkTournamentsCache.forEach((t) => {
-        // Optioneel: voorkom dat je het huidige toernooi aan zichzelf koppelt
-        // (mag eventueel wél, maar is meestal onlogisch)
-        if (activeTournamentId && t.id === activeTournamentId) return;
-
-        const label = `${t.naam || t.id} (${t.jaar || "?"})`;
-        s1.innerHTML += `<option value="${t.id}">${label}</option>`;
-        s2.innerHTML += `<option value="${t.id}">${label}</option>`;
-      });
-    }
-
-    async function savePrevTournamentLinks() {
-      if (!activeTournamentId) {
-        notify("Er is geen actief toernooi geselecteerd.", "error");
-        return;
-      }
-
-      const s1 = document.getElementById("prevTournament1Select");
-      const s2 = document.getElementById("prevTournament2Select");
-      const statusEl = document.getElementById("prevLinksStatus");
-      if (!s1 || !s2) return;
-
-      const id1 = s1.value || null;
-      const id2 = s2.value || null;
-
-      // simpele validatie: niet hetzelfde in beide dropdowns
-      if (id1 && id2 && id1 === id2) {
-        notify("Kies twee verschillende toernooien (of laat er één leeg).", "error");
-        return;
-      }
-
-      const arr = [];
-      if (id1) arr.push(id1);
-      if (id2) arr.push(id2);
-
-      try {
-        await updateDoc(doc(db, "toernooien", activeTournamentId), {
-          linkedPrevTournamentIds: arr.length ? arr : null,
-        });
-
-        if (statusEl) {
-          if (!arr.length) {
-            statusEl.textContent = "Geen voorgaande edities gekoppeld.";
-          } else {
-            const labels = arr
-              .map((id) => {
-                const t = prevLinkTournamentsCache.find((x) => x.id === id);
-                return t ? `${t.naam} (${t.jaar})` : id;
-              })
-              .join(" / ");
-            statusEl.textContent = `Gekoppeld: ${labels}`;
-          }
-          markStatus(statusEl, "ok");
-        }
-
-        notify("Voorgaande edities zijn opgeslagen.", "success");
-      } catch (err) {
-        console.error("Fout bij opslaan linkedPrevTournamentIds:", err);
-        notify("Opslaan van de koppeling is mislukt.", "error");
-      }
-    }
-
-    async function clearPrevTournamentLinks() {
-      if (!activeTournamentId) {
-        notify("Er is geen actief toernooi geselecteerd.", "error");
-        return;
-      }
-
-      const ok = await confirmModal({
-        titel: "Koppelingen verwijderen",
-        tekst: "Weet je zeker dat je de gekoppelde voorgaande edities wilt weghalen?",
-        bevestigLabel: "Verwijderen",
-        gevaarlijk: true,
-      });
-      if (!ok) return;
-
-      const s1 = document.getElementById("prevTournament1Select");
-      const s2 = document.getElementById("prevTournament2Select");
-      const statusEl = document.getElementById("prevLinksStatus");
-
-      try {
-        await updateDoc(doc(db, "toernooien", activeTournamentId), {
-          linkedPrevTournamentIds: null,
-        });
-
-        if (s1) s1.value = "";
-        if (s2) s2.value = "";
-        if (statusEl) {
-          setStatus(statusEl, "Koppeling verwijderd.", "ok");
-        }
-
-        notify("Koppeling verwijderd.", "success");
-      } catch (err) {
-        console.error("Fout bij verwijderen linkedPrevTournamentIds:", err);
-        notify("Verwijderen van de koppeling is mislukt.", "error");
-      }
-    }
-
     // Hulp: haal de actieve moy→car-tabel op die aan het toernooi is gekoppeld
     function getActiveMoyCarTable() {
       const sel = document.getElementById("moyCarTableSelect");
@@ -4053,6 +4001,37 @@
       const table = moyCarTablesCache.find((t) => t.id === tableId);
       if (!table || !Array.isArray(table.rows)) return null;
       return table;
+    }
+
+    function calculateMoyenne(caramboles, beurten) {
+      if (
+        !Number.isFinite(caramboles) ||
+        !Number.isFinite(beurten) ||
+        beurten <= 0
+      ) {
+        return 0;
+      }
+
+      return Math.trunc((caramboles * 1000) / beurten) / 1000;
+    }
+
+    function getFinaleMoyenne(player) {
+      const { finalCaramboles, finalBeurten, finalMoy } = player;
+      if (
+        Number.isFinite(finalCaramboles) &&
+        finalCaramboles >= 0 &&
+        Number.isFinite(finalBeurten) &&
+        finalBeurten > 0
+      ) {
+        return calculateMoyenne(finalCaramboles, finalBeurten);
+      }
+
+      // Bij een onvolledige finale-eindstand kan een handmatig moyenne beschikbaar zijn.
+      if (!Number.isFinite(finalMoy) || finalMoy < 0) return null;
+      if (finalMoy < 0.001) return 0;
+
+      const [whole, fraction = ""] = String(finalMoy).split(".");
+      return Number(whole + "." + fraction.slice(0, 3));
     }
 
     // Hulp: zoek in de moy→car-tabel het aantal caramboles bij een gegeven moyenne
@@ -4798,7 +4777,7 @@
 
             const details = await inputModal({
               titel: "Toernooi verwijderen",
-              tekst: `Je verwijdert het toernooi "${t.naam}" en de bijbehorende spelers.`,
+              tekst: `Je verwijdert het toernooi "${t.naam}" met alle bijbehorende deelnemers, poules, wedstrijden en uitslagen, inclusief de finale.`,
               bevestigLabel: "Toernooi verwijderen",
               gevaarlijk: true,
               velden: `<label>Typ de toernooinaam exact over<input name="naam" type="text" required autocomplete="off"></label>`,
@@ -4811,15 +4790,23 @@
             });
             if (!details) return;
 
-            // BELANGRIJK: spelers-subcollectie eerst verwijderen
-            const playersSnap = await getDocs(
-              collection(db, "toernooien", id, "spelers"),
+            const subcollections = [
+              "spelers", "poules_r1", "poules_r2",
+              "r1_wedstrijden", "r2_wedstrijden",
+            ];
+            const snapshots = await Promise.all(
+              subcollections.map((name) => getDocsFromServer(collection(ref, name))),
             );
-            const batch = writeBatch(db);
-            playersSnap.forEach((player) => batch.delete(player.ref));
-            for (const round of ["r1", "r2"]) batch.delete(roundMatchesRef(ref, round));
-            batch.delete(ref);
-            await batch.commit();
+            const refs = snapshots.flatMap((snapshot) => snapshot.docs.map((entry) => entry.ref));
+            // Verwijder het toernooidocument als laatste. Bij een mislukte batch
+            // blijft het toernooi selecteerbaar om de verwijdering opnieuw te proberen.
+            refs.push(roundMatchesRef(ref, "r1"), roundMatchesRef(ref, "r2"), ref);
+            const batchSize = 400;
+            for (let offset = 0; offset < refs.length; offset += batchSize) {
+              const batch = writeBatch(db);
+              refs.slice(offset, offset + batchSize).forEach((entry) => batch.delete(entry));
+              await batch.commit();
+            }
             notify(`Toernooi "${t.naam}" is verwijderd.`, "success");
 
             // Reset state als dit actief was
@@ -4869,6 +4856,18 @@
     const playersLockOverlay = document.getElementById("playersLockOverlay");
     const importPlayerDataBtn = document.getElementById("importPlayerDataBtn");
     const importPlayerDataFile = document.getElementById("importPlayerDataFile");
+
+    const importParticipantsBtn = document.getElementById("importParticipantsBtn");
+    const importParticipantsFile = document.getElementById("importParticipantsFile");
+    const importParticipantsDialog = document.getElementById("importParticipantsDialog");
+    const importParticipantsRows = document.getElementById("importParticipantsRows");
+    const importParticipantsSummary = document.getElementById("importParticipantsSummary");
+    const importParticipantsMissing = document.getElementById("importParticipantsMissing");
+    const importParticipantsSave = document.getElementById("importParticipantsSave");
+    const importParticipantsCancel = document.getElementById("importParticipantsCancel");
+    const importParticipantsMessage = document.getElementById("importParticipantsMessage");
+    let participantsImport = null;
+    let participantsImportBusy = false;
 
     let currentPlayers = [];
     let currentSort = null;
@@ -4963,8 +4962,8 @@
         lidnummer: lidnummer,
         email: document.getElementById("editEmail").value.trim(),
         telefoon: document.getElementById("editPhone").value.trim(),
-        caramboles:
-          Number(document.getElementById("editCaramboles").value) || 0,
+        caramboles: document.getElementById("editCaramboles").value === ""
+          ? null : Number(document.getElementById("editCaramboles").value),
         opmerking: document.getElementById("editOpmerking").value.trim(),
       };
 
@@ -4973,7 +4972,7 @@
         currentPlayers.find((p) => p.id === editPlayerId) || {};
 
       const oldName = oldPlayer.naam || "";
-      const oldCar = oldPlayer.caramboles ?? 0;
+      const oldCar = oldPlayer.caramboles ?? null;
 
       const newName = newData.naam;
       const newCar = newData.caramboles;
@@ -5096,6 +5095,7 @@
         });
       }
 
+      importParticipantsBtn.disabled = disabled || playersFinalized || hasPoules || participantsImportBusy;
       // sorteerknoppen
       if (sortByNameBtn) sortByNameBtn.disabled = disabled;
       if (sortByCarambolesBtn) sortByCarambolesBtn.disabled = disabled;
@@ -5432,6 +5432,308 @@
       await importPlayerDataFromCsv(file);
     });
 
+    /* =========================================================
+       CSV IMPORT NIEUWE DEELNEMERS (Campisi)
+       ========================================================= */
+
+    function participantImportName(value) {
+      const parts = String(value ?? "").split(",").map(part => part.trim().replace(/\s+/g, " "));
+      if (parts.length !== 2) return parts.join(",").trim();
+      const [surname, firstName] = parts;
+      // Campisi plaatst Nederlandse tussenvoegsels achter de achternaam.
+      const prefix = surname.match(/^(.+?)\s+(van den|van der|van de|van het|in de|in den|in het|op de|op den|op het|aan de|uit de|uit den|uit het|de la|van 't|in 't|op 't|van|de|den|der|ten|ter|te|het|'t)$/i);
+      return (firstName + " " + (prefix ? prefix[2] + " " + prefix[1] : surname)).trim();
+    }
+
+    function participantImportNumber(value) {
+      const raw = String(value ?? "").trim();
+      return /^\d{1,3}$/.test(raw) ? raw.padStart(3, "0") : "";
+    }
+
+    function participantImportValidCar(value) {
+      return /^\d{1,3}$/.test(String(value)) && Number(value) >= 1 && Number(value) <= 999;
+    }
+
+    function parseParticipantsCsv(text) {
+      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(line => line.trim());
+      if (lines.length < 2) throw new Error("Het CSV-bestand bevat geen deelnemers.");
+      const delimiter = (lines[0].match(/;/g) || []).length >=
+        (lines[0].match(/,/g) || []).length ? ";" : ",";
+      const headers = parsePlayerCsvLine(lines[0], delimiter).map(normalizeCsvHeader);
+      const indexes = ["naam", "telefoonnummer", "emailadres", "spid"].map(h => headers.indexOf(h));
+      if (indexes.some(i => i === -1)) {
+        throw new Error("Gebruik de CSV-export met de kolommen Naam, Telefoonnummer, E-mailadres en Spid.");
+      }
+      return lines.slice(1).map((line, i) => {
+        const cols = parsePlayerCsvLine(line, delimiter);
+        const [rawName, telefoon, email, spid] = indexes.map(index => (cols[index] ?? "").trim());
+        const naam = participantImportName(rawName);
+        const lidnummer = participantImportNumber(spid);
+        let problem = "";
+        if (cols.length !== headers.length) problem = "Ongeldige CSV-regel";
+        else if (!naam || rawName.split(",").length > 2 || (rawName.includes(",") && rawName.split(",").some(part => !part.trim()))) problem = "Ongeldige naam";
+        else if (!lidnummer) problem = "Ongeldig Spid (regel " + (i + 2) + ")";
+        else if ([naam, telefoon, email].some(value => /[<>\x00-\x1f]/.test(value))) problem = "Ongeldige tekens in de gegevens";
+        return { naam, rawName, telefoon, email, lidnummer, problem };
+      });
+    }
+
+    function participantImportNameKey(name) {
+      return carHelpNameKey(participantImportName(name));
+    }
+
+    function participantImportExisting(row, players) {
+      return players.some(player =>
+        participantImportNameKey(player.naam) === participantImportNameKey(row.naam) ||
+        (row.lidnummer && participantImportNumber(player.lidnummer) === row.lidnummer)
+      );
+    }
+
+    function prepareParticipantsImport(parsed, existing) {
+      const rows = parsed.map(row => {
+        if (row.problem) return { ...row, blocked: row.problem };
+        const alias = row.rawName.replace(/\s*,\s*/g, ", ");
+        const directProfile = getCarHelpProfile(alias);
+        const lookupName = directProfile ? alias : row.naam;
+        const profile = getCarHelpProfile(lookupName);
+        const suggestion = getCarHelpSuggestionByName(lookupName);
+        const naam = profile?.naam || row.naam;
+        const blocked = participantImportExisting({ ...row, naam }, existing)
+          ? "Staat al in dit toernooi (naam of lidnummer)" : "";
+        return { ...row, naam, suggestion, blocked, known: !!profile,
+          ambiguous: profile === null, car: suggestion?.caramboles == null ? "" : String(suggestion.caramboles) };
+      });
+      const names = new Map(), numbers = new Map();
+      for (const row of rows) {
+        if (row.problem) continue;
+        const key = participantImportNameKey(row.naam);
+        names.set(key, (names.get(key) || 0) + 1);
+        numbers.set(row.lidnummer, (numbers.get(row.lidnummer) || 0) + 1);
+      }
+      for (const row of rows) {
+        if (!row.blocked && (names.get(participantImportNameKey(row.naam)) > 1 || numbers.get(row.lidnummer) > 1)) {
+          row.blocked = "Dubbele naam of Spid in bestand; corrigeer de CSV";
+        }
+        row.selected = !row.blocked;
+        row.car ??= "";
+      }
+      return rows;
+    }
+
+    function participantsImportAllowed(id) {
+      return !!id && activeTournamentId === id && !playersFinalized && !r1PoulesExist;
+    }
+
+    async function readParticipantsImportState(id) {
+      const [tournament, players, pools] = await Promise.all([
+        getDocFromServer(doc(db, "toernooien", id)),
+        getDocsFromServer(collection(db, "toernooien", id, "spelers")),
+        getDocsFromServer(collection(db, "toernooien", id, "poules_r1")),
+      ]);
+      if (!participantsImportAllowed(id) || !tournament.exists() || tournament.data().playersFinalized || !pools.empty) {
+        throw new Error("Het toernooi is gewijzigd, de lijst is definitief of er zijn al poules.");
+      }
+      return { tournament: tournament.data(), players: players.docs.map(d => d.data()) };
+    }
+
+    function setParticipantsImportMessage(message, type = "error") {
+      importParticipantsMessage.hidden = !message;
+      importParticipantsMessage.textContent = message;
+      importParticipantsMessage.classList.toggle("is-error", type === "error");
+    }
+
+    function participantImportHasSuggestion(row) {
+      return participantImportValidCar(row.suggestion?.caramboles);
+    }
+
+    function participantImportBlankAllowed(row) {
+      return row.car === "" && !row.badCarInput && !participantImportHasSuggestion(row);
+    }
+
+    function participantImportCanSave(row) {
+      return !row.badCarInput && (participantImportValidCar(row.car) || participantImportBlankAllowed(row));
+    }
+
+    function participantImportMissingReason(row) {
+      if (row.ambiguous) return "Naam niet eenduidig in Deelnemersbeheer";
+      return row.suggestion?.message || (row.known ? "Geen voorstel beschikbaar" : "Onbekend in Deelnemersbeheer");
+    }
+
+    function participantsImportStatus(row) {
+      if (row.blocked) return row.blocked;
+      if (row.suggestion?.bron && Number(row.car) === row.suggestion.caramboles && participantImportValidCar(row.car)) {
+        return row.suggestion.bron;
+      }
+      if (participantImportValidCar(row.car)) return "Handmatig ingevuld";
+      if (row.suggestion?.bron) return "Voorstel: " + row.suggestion.caramboles + " (" + row.suggestion.bron + ")";
+      if (participantImportBlankAllowed(row)) return participantImportMissingReason(row) + " – later invullen";
+      return "Ongeldig aantal (1–999)";
+    }
+
+    function refreshParticipantsImport() {
+      if (!participantsImport) return;
+      const rows = participantsImport.rows;
+      let selected = 0, missing = 0, invalid = 0, blocked = 0;
+      rows.forEach(row => {
+        const valid = participantImportValidCar(row.car);
+        if (row.blocked) blocked++;
+        else if (row.selected) {
+          selected++;
+          if (participantImportBlankAllowed(row)) missing++;
+          else if (!participantImportCanSave(row)) invalid++;
+        }
+        row.element.hidden = importParticipantsMissing.checked && (!!row.blocked || (valid && document.activeElement !== row.input));
+        row.check.disabled = participantsImportBusy || !!row.blocked;
+        row.input.disabled = participantsImportBusy || !row.selected || !!row.blocked;
+        row.input.setAttribute("aria-invalid", String(row.selected && !row.blocked && !participantImportCanSave(row)));
+        row.status.textContent = participantsImportStatus(row);
+      });
+      importParticipantsSummary.textContent =
+        rows.length + " in bestand · " + selected + " geselecteerd · " +
+        (selected - missing - invalid) + " compleet · " + missing + " later invullen · " +
+        invalid + " ongeldig · " + blocked + " overgeslagen/geblokkeerd";
+      importParticipantsMissing.disabled = participantsImportBusy;
+      importParticipantsCancel.disabled = participantsImportBusy;
+      importParticipantsSave.disabled = participantsImportBusy || !selected || !!invalid || selected > 500;
+      importParticipantsSave.textContent = participantsImportBusy ? "Bezig met opslaan…" : "Importeren (" + selected + ")";
+      if (selected > 500) setParticipantsImportMessage("Selecteer maximaal 500 deelnemers per import.");
+      else if (importParticipantsMessage.textContent === "Selecteer maximaal 500 deelnemers per import.") setParticipantsImportMessage("");
+    }
+
+    function showParticipantsImport(id, file, state, rows) {
+      participantsImport = { id, rows, historyRequest: carHelpLoadRequest, editions: carHelpEditionIds.join("|") };
+      document.getElementById("importParticipantsContext").textContent =
+        (state.tournament.naam || id) + " · " + file.name + " — Controleer de voorstellen. Deelnemers zonder voorstel kun je ook zonder caramboles importeren en later aanvullen.";
+      importParticipantsMissing.checked = false;
+      importParticipantsRows.replaceChildren();
+      setParticipantsImportMessage("");
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = '<td><input type="checkbox"></td><td></td><td></td><td><input class="import-car" type="number" min="1" max="999" step="1" placeholder="…"></td><td class="import-status"></td><td></td><td></td>';
+        row.element = tr;
+        row.check = tr.querySelector('input[type="checkbox"]');
+        row.input = tr.querySelector(".import-car");
+        row.status = tr.cells[4];
+        row.check.checked = row.selected;
+        row.check.setAttribute("aria-label", "Importeer " + row.naam);
+        row.input.setAttribute("aria-label", "Caramboles " + row.naam);
+        row.input.value = row.car;
+        tr.cells[1].textContent = row.lidnummer;
+        tr.cells[2].textContent = row.naam || "(naam ontbreekt)";
+        tr.cells[5].textContent = row.email;
+        tr.cells[6].textContent = row.telefoon;
+        row.check.addEventListener("change", () => { row.selected = row.check.checked; refreshParticipantsImport(); });
+        row.input.addEventListener("input", () => {
+          row.car = row.input.value;
+          row.badCarInput = !!row.input.validity?.badInput;
+          refreshParticipantsImport();
+        });
+        row.input.addEventListener("blur", refreshParticipantsImport);
+        importParticipantsRows.append(tr);
+      }
+      refreshParticipantsImport();
+      importParticipantsDialog.showModal();
+    }
+
+    importParticipantsBtn.addEventListener("click", () => {
+      if (!participantsImportAllowed(activeTournamentId) || participantsImportBusy) return;
+      importParticipantsFile.value = "";
+      importParticipantsFile.click();
+    });
+
+    importParticipantsFile.addEventListener("change", async () => {
+      const file = importParticipantsFile.files?.[0];
+      const id = activeTournamentId;
+      if (!file || !participantsImportAllowed(id) || participantsImportBusy) return;
+      participantsImportBusy = true;
+      guardSpelersTabAvailability();
+      try {
+        const parsed = parseParticipantsCsv(await file.text());
+        const state = await readParticipantsImportState(id);
+        if (carHelpTournamentId !== id) {
+          throw new Error("De historische gegevens zijn nog niet geladen. Wacht even of laad het toernooi opnieuw.");
+        }
+        const rows = prepareParticipantsImport(parsed, state.players);
+        participantsImportBusy = false;
+        showParticipantsImport(id, file, state, rows);
+      } catch (error) {
+        console.error("Deelnemersimport voorbereiden mislukt:", error);
+        notify(error.message || "De deelnemers konden niet worden ingelezen.", "error");
+      } finally {
+        participantsImportBusy = false;
+        guardSpelersTabAvailability();
+      }
+    });
+
+    importParticipantsMissing.addEventListener("change", refreshParticipantsImport);
+    importParticipantsCancel.addEventListener("click", () => {
+      if (!participantsImportBusy) importParticipantsDialog.close();
+    });
+    importParticipantsDialog.addEventListener("cancel", e => {
+      if (participantsImportBusy) e.preventDefault();
+    });
+    importParticipantsDialog.addEventListener("close", () => {
+      participantsImport = null;
+      importParticipantsRows.replaceChildren();
+    });
+
+    function participantImportPayload(row) {
+      const caramboles = row.car === "" ? null : Number(row.car);
+      const carBron = row.suggestion?.bron && caramboles === row.suggestion.caramboles ? row.suggestion.bron : null;
+      const opmerking = carBron
+        ? "Voorstel te maken caramboles: " + caramboles + " (bron: " + carBron + ")"
+        : !participantImportHasSuggestion(row)
+          ? "Aantal te maken caramboles kon niet automatisch worden bepaald. Reden: " + participantImportMissingReason(row) + "."
+          : "";
+      return { naam: row.naam, email: row.email, telefoon: row.telefoon, lidnummer: row.lidnummer, caramboles,
+        carBron, opmerking };
+    }
+
+    importParticipantsSave.addEventListener("click", async () => {
+      if (!participantsImport || participantsImportBusy) return;
+      const { id, rows, historyRequest, editions } = participantsImport;
+      const selected = rows.filter(row => row.selected && !row.blocked);
+      if (!selected.length || selected.length > 500 || selected.some(row => !participantImportCanSave(row))) return;
+      participantsImportBusy = true;
+      setParticipantsImportMessage("");
+      refreshParticipantsImport();
+      let committed = false;
+      try {
+        const state = await readParticipantsImportState(id);
+        if (carHelpTournamentId !== id || historyRequest !== carHelpLoadRequest || editions !== carHelpEditionIds.join("|")) {
+          throw new Error("De gekoppelde edities zijn gewijzigd. Sluit het venster en start de import opnieuw.");
+        }
+        const duplicates = selected.filter(row => participantImportExisting(row, state.players));
+        if (duplicates.length) {
+          for (const row of duplicates) {
+            row.blocked = "Inmiddels toegevoegd aan dit toernooi";
+            row.selected = false;
+            row.check.checked = false;
+          }
+          throw new Error("Een of meer deelnemers zijn inmiddels toegevoegd. Controleer de selectie opnieuw; er is nog niets opgeslagen.");
+        }
+        const batch = writeBatch(db);
+        const ref = collection(db, "toernooien", id, "spelers");
+        selected.forEach(row => batch.set(doc(ref), participantImportPayload(row)));
+        await batch.commit();
+        committed = true;
+        importParticipantsDialog.close();
+        if (activeTournamentId === id) await loadPlayersFromFirestore();
+        notify(selected.length + " deelnemer(s) toegevoegd.", "success");
+      } catch (error) {
+        console.error("Deelnemersimport mislukt:", error);
+        if (committed) {
+          notify("Deelnemers zijn opgeslagen, maar de lijst kon niet worden vernieuwd. Laad het toernooi opnieuw.", "error");
+        } else {
+          setParticipantsImportMessage(error.message || "Opslaan mislukt. Controleer de lijst voordat je opnieuw importeert.");
+        }
+      } finally {
+        participantsImportBusy = false;
+        guardSpelersTabAvailability();
+        if (importParticipantsDialog.open) refreshParticipantsImport();
+      }
+    });
+
     function renderPlayersTable() {
       playerTableBody.innerHTML = "";
 
@@ -5447,10 +5749,10 @@
       rows.forEach((player) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-              <td class="num col-lid">${player.lidnummer || ""}</td>
-              <td>${player.naam || ""}</td>
-              <td>${player.email || ""}</td>
-              <td>${player.telefoon || ""}</td>
+              <td class="num col-lid">${escapeHtml(player.lidnummer || "")}</td>
+              <td>${escapeHtml(player.naam || "")}</td>
+              <td>${escapeHtml(player.email || "")}</td>
+              <td>${escapeHtml(player.telefoon || "")}</td>
               <td class="num">${player.caramboles ?? ""}</td>
               <td class="actions">
               <button
@@ -5556,16 +5858,6 @@
       box.style.display = "block";
     }
 
-    async function getLinkedPrevTournamentIdsForActiveTournament() {
-      if (!activeTournamentId) return [];
-      const tSnap = await getDoc(doc(db, "toernooien", activeTournamentId));
-      if (!tSnap.exists()) return [];
-      const linked = Array.isArray(tSnap.data().linkedPrevTournamentIds)
-        ? tSnap.data().linkedPrevTournamentIds
-        : [];
-      return linked;
-    }
-
     function getNameFromMatchSide(match, side /* "X"|"Y" */) {
       // match kan verschillende shapes hebben; we proberen robuust te lezen
       if (side === "X") {
@@ -5632,7 +5924,7 @@
 
       if (matchCount === 0 || totalBeurten === 0) return null;
 
-      const moy = totalMade / totalBeurten;
+      const moy = calculateMoyenne(totalMade, totalBeurten);
       return { moy, matchCount, totalMade, totalBeurten };
     }
 
@@ -5941,6 +6233,20 @@ function updateCarambolesSuggestUI() {
 
       if (aantalSpelers < 12) {
         notify(`Voeg nog ${12 - aantalSpelers} ${12 - aantalSpelers === 1 ? "speler" : "spelers"} toe om de lijst definitief te maken.`, "error");
+        return;
+      }
+
+      // Ontbrekende of ongeldige aantallen moeten vóór de loting worden aangevuld.
+      const ontbrekendeCaramboles = currentPlayers.filter(player =>
+        !participantImportValidCar(player.caramboles)
+      );
+      if (ontbrekendeCaramboles.length) {
+        openModal({
+          id: "missingPlayerCaramboles",
+          title: "Caramboles aanvullen",
+          html: modalMessage("Vul eerst voor de volgende spelers een geldig aantal te maken caramboles (1–999) in:\n\n" +
+            ontbrekendeCaramboles.map(player => "• " + player.naam).join("\n")),
+        });
         return;
       }
 
@@ -6557,7 +6863,6 @@ function updateCarambolesSuggestUI() {
       if (!player) return;
       selectedPlayer = player;
       element.classList.add("is-selected");
-      notify(`Geselecteerd: ${player.naam}`, "info");
     }
 
     // ----- render van de poules rechts -----
@@ -7624,8 +7929,7 @@ function updateCarambolesSuggestUI() {
 
       // 2. moy, %car en puntenAdj (puntenAdj = al-herberekende punten)
       const allStats = Object.values(statsPerSpeler).map((s) => {
-        const moy =
-          s.beurtenTotaal > 0 ? s.carambolesTotaal / s.beurtenTotaal : 0;
+        const moy = calculateMoyenne(s.carambolesTotaal, s.beurtenTotaal);
         const totTeMaken = s.teMaken * (s.wedstrijdenGespeeld || 0);
         const percCar =
           totTeMaken > 0 ? (s.carambolesTotaal / totTeMaken) * 100 : 0;
@@ -7783,7 +8087,7 @@ function updateCarambolesSuggestUI() {
           finalHS: typeof pDoc.finalHS === "number" ? pDoc.finalHS : "",
           finalBeurten:
             typeof pDoc.finalBeurten === "number" ? pDoc.finalBeurten : "",
-          finalMoy: typeof pDoc.finalMoy === "number" ? pDoc.finalMoy : "",
+          finalMoy: getFinaleMoyenne(pDoc) ?? "",
           finalMoyPerc:
             typeof pDoc.finalMoyPerc === "number" ? pDoc.finalMoyPerc : "",
           finalCarPerc:
@@ -8137,7 +8441,7 @@ function updateCarambolesSuggestUI() {
                 step="0.001"
                 class="finale-moy-input"
                 min="0"
-                value="${c.finalMoy ?? ""}"
+                value="${c.finalMoy === "" ? "" : c.finalMoy.toFixed(3)}"
               />
             </td>
             <td class="ta-right">
@@ -8249,7 +8553,7 @@ function updateCarambolesSuggestUI() {
       } catch (err) {
         console.error("Fout bij opslaan finale caramboles:", err);
         notify(
-          "Fout bij opslaan van de caramboles voor de finale.",
+          "Caramboles voor de finale opslaan mislukt.",
           "error",
         );
       }
@@ -8295,13 +8599,16 @@ function updateCarambolesSuggestUI() {
             finalCaramboles: toNumberOrNull(c.finalCaramboles),
             finalHS: toNumberOrNull(c.finalHS),
             finalBeurten: toNumberOrNull(c.finalBeurten),
-            finalMoy: toNumberOrNull(c.finalMoy),
+            finalMoy: getFinaleMoyenne(c),
             finalMoyPerc: toNumberOrNull(c.finalMoyPerc),
             finalCarPerc: toNumberOrNull(c.finalCarPerc),
           });
         });
 
         await batch.commit();
+        finaleCandidates.forEach((c) => {
+          c.finalMoy = getFinaleMoyenne(c) ?? "";
+        });
         finaleResultsSaved = true;
 
         // Sorteer lokale weergave strikt op positie (Positie-kolom)
@@ -8323,7 +8630,7 @@ function updateCarambolesSuggestUI() {
       } catch (err) {
         console.error("Fout bij opslaan eindstand finale:", err);
         notify(
-          "Fout bij opslaan van de eindstand van de finale.",
+          "Eindstand van de finale opslaan mislukt.",
           "error",
         );
       }
@@ -8419,7 +8726,7 @@ function updateCarambolesSuggestUI() {
       } catch (err) {
         console.error("Fout bij wissen finale:", err);
         notify(
-          "Fout bij het wissen van de finalegegevens.",
+          "Finalegegevens wissen mislukt.",
           "error",
         );
       }
@@ -9241,7 +9548,7 @@ function updateCarambolesSuggestUI() {
       const cfg = matchScheduleConfig(round);
       const confirmDelete = await confirmModal({
         titel: "Wedstrijden verwijderen",
-        tekst: `Weet je zeker dat je ALLE wedstrijden van de ${cfg.roundLabel} wilt verwijderen?\n\nAlle ingevoerde uitslagen gaan verloren!`,
+        tekst: `Wil je het volledige wedstrijdschema van de ${cfg.roundLabel} wissen? Dit kan alleen als er geen uitslagen zijn opgeslagen.`,
         bevestigLabel: "Wedstrijden verwijderen",
         gevaarlijk: true,
       });
@@ -9317,7 +9624,7 @@ function updateCarambolesSuggestUI() {
 
       // moy, %car en aangepaste punten
       const rows = Array.from(stats.values()).map((s) => {
-        const moy = s.beurten > 0 ? s.car / s.beurten : 0;
+        const moy = calculateMoyenne(s.car, s.beurten);
         const totTeMaken = s.teMaken * (s.gespeeld || 0);
         const percCar = totTeMaken > 0 ? (s.car / totTeMaken) * 100 : 0;
         const puntenAdj = s.punten || 0;
@@ -9789,8 +10096,6 @@ function updateCarambolesSuggestUI() {
       if (rowEl) {
         rowEl.classList.add("is-selected");
       }
-
-      notify(`Geselecteerd: ${player.naam}`, "info");
     }
 
     /* =========================================================
@@ -10812,7 +11117,7 @@ function updateCarambolesSuggestUI() {
 
       // eerst "ruwe" rows
       let rows = Array.from(stats.values()).map((s) => {
-        const moy = s.beurten > 0 ? s.car / s.beurten : 0;
+        const moy = calculateMoyenne(s.car, s.beurten);
 
         // ✅ %Car zoals in totaaloverzicht:
         // gemaakte car / (gespeelde wedstrijden * teMaken) * 100
@@ -10935,7 +11240,7 @@ function updateCarambolesSuggestUI() {
         finalPoints: p?.finalPts ?? p?.finalPoints ?? "",
         finalCar: p?.finalCaramboles ?? p?.finalCar ?? "",
         finalBrt: p?.finalBeurten ?? p?.finalBrt ?? "",
-        finalMoy: p?.finalMoy ?? "",
+        finalMoy: getFinaleMoyenne(p)?.toFixed(3) ?? "",
         finalHS: p?.finalHS ?? "",
 
         // ✅ Moy% en Car% toevoegen (zoals opgeslagen vanuit Finale)
@@ -11197,10 +11502,7 @@ function updateCarambolesSuggestUI() {
               finalBrt: p?.finalBeurten ?? "", // <-- was finalBrt
 
               // overige (zoals je al had)
-              finalMoy:
-                typeof p?.finalMoy === "number"
-                  ? p.finalMoy.toFixed(3)
-                  : (p?.finalMoy ?? ""),
+              finalMoy: getFinaleMoyenne(p)?.toFixed(3) ?? "",
               finalHS: p?.finalHS ?? "",
 
               // 6) Moy% en Car% toevoegen (zoals opgeslagen)
@@ -11522,7 +11824,7 @@ function updateCarambolesSuggestUI() {
         .map((s) => {
           const carTot = (s.car1 || 0) + (s.car2 || 0) + (s.carFin || 0);
           const brtTot = (s.brt1 || 0) + (s.brt2 || 0) + (s.brtFin || 0);
-          const moyTot = brtTot > 0 ? carTot / brtTot : 0;
+          const moyTot = calculateMoyenne(carTot, brtTot);
 
           // ✅ Hier altijd de juiste van/tot lookup gebruiken
           const carNieuw = computeCarNieuwFromVanTot(moyTot, moyRows);
@@ -11958,7 +12260,6 @@ function updateCarambolesSuggestUI() {
 
     let adminUsersCache = [];
     let adminTournamentsCache = [];
-    let prevLinkTournamentsCache = []; // alle toernooien voor dropdowns "voorgaande edities"
 
     async function loadUsersAdminTab() {
       const snap = await getDocs(collection(db, "users"));
@@ -12190,16 +12491,6 @@ function updateCarambolesSuggestUI() {
       moyCarShowBtn.addEventListener("click", () => {
         showLinkedMoyCarTable();
       });
-    }
-
-    const savePrevLinksBtn = document.getElementById("savePrevLinksBtn");
-    if (savePrevLinksBtn) {
-      savePrevLinksBtn.addEventListener("click", savePrevTournamentLinks);
-    }
-
-    const clearPrevLinksBtn = document.getElementById("clearPrevLinksBtn");
-    if (clearPrevLinksBtn) {
-      clearPrevLinksBtn.addEventListener("click", clearPrevTournamentLinks);
     }
 
     /* =========================================================
