@@ -1257,6 +1257,15 @@
       letter-spacing: -0.04em;
     }
 
+    #bcr-toernooi-app header .header-left {
+      display: flex;
+      align-items: center;
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
     #bcr-toernooi-app header .header-right {
       min-width: 0;
       flex-wrap: wrap;
@@ -1271,12 +1280,32 @@
     }
 
     #bcr-toernooi-app header .help-btn,
+    #bcr-toernooi-app header .btn-carambolehulp,
     #bcr-toernooi-app header .btn-logout {
       color: #fff;
       background: #512832;
       border-color: #905e6b;
       min-height: 40px;
       box-sizing: border-box;
+    }
+
+    #bcr-toernooi-app header .btn-carambolehulp {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding: 7px 10px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    #bcr-toernooi-app header .btn-carambolehulp svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+    }
+
+    #bcr-toernooi-app header .btn-carambolehulp:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
     }
 
     #bcr-toernooi-app header .btn:hover { background: #6a3543; }
@@ -1583,6 +1612,7 @@
     }
 
     @media (max-width: 480px) {
+      #bcr-toernooi-app header .header-left { flex-basis: 100%; }
       #bcr-toernooi-app header .header-right { flex-basis: 100%; }
       #bcr-toernooi-app .form-grid { grid-template-columns: minmax(0, 1fr); }
       #bcr-toernooi-app .modal-button-row { flex-wrap: wrap; }
@@ -1870,6 +1900,19 @@
           <span class="help-icon">i</span>
           Info
         </button>
+        <a id="caramboleHelpLink" class="btn btn-secondary btn-carambolehulp"
+          href="https://hhweemink.github.io/biljart-toernooi/BCR_Carambolehulp.html"
+          target="_blank" rel="noopener noreferrer"
+          title="Carambolehulp openen in een nieuw tabblad"
+          aria-label="Carambolehulp openen in een nieuw tabblad">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <path d="M8 6h8M8 10h1M15 10h1M8 14h1M15 14h1M8 18h1M15 18h1" />
+          </svg>
+          <span>Carambolehulp</span>
+          <span aria-hidden="true">↗</span>
+        </a>
       </div>
 
       <div class="header-right" id="headerRight">
@@ -3150,6 +3193,10 @@
               <span class="btn-icon" aria-hidden="true">📤</span>
               <span class="btn-label">Export caramboles</span>
             </button>
+            <button type="button" id="exportTallyTallyBtn" class="btn btn-secondary">
+              <span class="btn-icon" aria-hidden="true">📤</span>
+              <span class="btn-label">Export voor TallyTally</span>
+            </button>
           </div>
           <div id="exportAdminMiniStatus" class="app-status" role="status"></div>
           <div class="u-60">
@@ -3671,6 +3718,7 @@
             <summary><strong>Toernooigegevens exporteren</strong></summary>
             <p>Klik op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">📦</span> Export toernooi (ZIP)</span> en kies welke gegevens van het actieve toernooi je wilt exporteren. Klik daarna op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">⬇️</span> Start export</span>.</p>
             <p>Met <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">📤</span> Export caramboles</span> download je het caramboleoverzicht van het actieve toernooi als CSV.</p>
+            <p>Met <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">📤</span> Export voor TallyTally</span> download je de deelnemers van het actieve toernooi met naam, lidnummer en de opgeslagen aantallen te maken caramboles voor de drie rondes. Niet-opgeslagen aantallen blijven leeg.</p>
           </details>
         `,
       },
@@ -4095,7 +4143,29 @@
       return table;
     }
 
+    // Carambolehulp opent zelfstandig, met alleen een discipline als het
+    // actieve toernooi eenduidig herkend wordt. Geen extra Firestore-reads.
+    function getCaramboleHelpUrl(name) {
+      const url = new URL("https://hhweemink.github.io/biljart-toernooi/BCR_Carambolehulp.html");
+      const normalized = String(name ?? "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+
+      const matches = [];
+      if (/\b(?:jan verhoef|jvt|libre)\b/.test(normalized)) matches.push("libre");
+      if (/\b(?:harm heemstra|hht|bandstoten|bandstoot|bandst)\b/.test(normalized)) matches.push("bandstoten");
+      if (/\b(?:henk valk|hvt|driebanden|drieband|3banden|3 band|3 banden|3b)\b/.test(normalized)) matches.push("driebanden");
+
+      if (matches.length === 1) url.searchParams.set("discipline", matches[0]);
+      return url.href;
+    }
+
     function updateActiveTournament(name, year) {
+      const helpLink = document.getElementById("caramboleHelpLink");
+      if (helpLink) helpLink.href = getCaramboleHelpUrl(name && year ? name : "");
       const banner = document.getElementById("activeTournamentBanner");
       if (!banner) return;
       banner.classList.add("app-status");
@@ -11857,6 +11927,68 @@ function updateCarambolesSuggestUI() {
 
       downloadTextFile(filename, csv);
     }
+
+    // Eenvoudige CSV-export voor TallyTally (Admin).
+    function buildTallyTallyCsv(players) {
+      const header = [
+        "naam",
+        "lidnummer",
+        "aantal te maken caramboles 1e ronde",
+        "aantal te maken caramboles 2e ronde",
+        "aantal te maken caramboles finale",
+      ];
+      const rows = [...players]
+        .sort((a, b) => String(a.naam ?? "").localeCompare(String(b.naam ?? ""), "nl", { sensitivity: "base" }))
+        .map(player => {
+          const rawLidnummer = String(player.lidnummer ?? "").trim();
+          const lidnummer = /^\d{1,3}$/.test(rawLidnummer) ? rawLidnummer.padStart(3, "0") : rawLidnummer;
+          return [
+            player.naam ?? "",
+            lidnummer,
+            player.caramboles ?? "",
+            player.carambolesR2 ?? "",
+            player.carambolesFinale ?? "",
+          ];
+        });
+      return "\uFEFF" + [header, ...rows]
+        .map(row => row.map(value => csvEscape(value, ";")).join(";"))
+        .join("\r\n");
+    }
+
+    async function exportTallyTallyCsv() {
+      if (!isAdmin) {
+        notify("Alleen admins kunnen exporteren.", "error");
+        return;
+      }
+      const tournamentId = activeTournamentId;
+      if (!tournamentId) {
+        notify("Selecteer eerst een toernooi.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("exportTallyTallyBtn");
+      if (btn?.disabled) return;
+      if (btn) btn.disabled = true;
+      try {
+        const snapshot = await getDocsFromServer(collection(db, "toernooien", tournamentId, "spelers"));
+        if (!isAdmin || activeTournamentId !== tournamentId) {
+          notify("Het actieve toernooi is gewijzigd. Start de export opnieuw.", "error");
+          return;
+        }
+        const players = snapshot.docs.map(d => d.data());
+        const csv = buildTallyTallyCsv(players);
+        const filename = "TallyTally_" + safeFilenamePart(tournamentId) + ".csv";
+        downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), filename);
+        notify("Export voor TallyTally: " + players.length + " deelnemer(s).", "success");
+      } catch (error) {
+        console.error("Export voor TallyTally mislukt:", error);
+        notify("De export voor TallyTally is mislukt.", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.getElementById("exportTallyTallyBtn")?.addEventListener("click", exportTallyTallyCsv);
 
     // Event listener (zet dit bij je andere listeners)
     (function hookExportCarambolesButton() {
