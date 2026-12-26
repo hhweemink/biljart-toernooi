@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BCR 90 | Carambolehulp</title>
+<style>
+:root{--accent:#8c2434;--accent-hover:#a93546;--bg:#f2eeec;--card:#fff;--line:#e5dcda;--ink:#272223;--muted:#665d5e;--soft:#f9f6f4;--ok:#23643d;--warn:#795211}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bf7180;outline-offset:2px}
+.app{max-width:1180px;margin:24px auto;width:calc(100% - 32px);background:var(--soft);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 44px #48252d12;overflow:hidden}
+header{background:#fff;border-bottom:1px solid var(--line);padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.04em;font-size:13px;color:var(--accent);margin-bottom:2px}h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin:0}h2{font-size:20px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:14px}.status{font-size:14px;font-weight:600;max-width:100%;overflow-wrap:anywhere}.status.ok{color:var(--ok)}.status.error{color:var(--accent)}.status.warn{color:var(--warn)}.auth-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;font-weight:650;min-height:44px}.btn:hover:not(:disabled){background:var(--accent-hover)}.btn.secondary{background:#fff;color:var(--accent)}.btn.secondary:hover:not(:disabled){background:#f9e9eb}
+.auth-box{padding:18px 28px;background:#fff;border-bottom:1px solid var(--line)}.auth-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.auth-form label{flex:1;min-width:150px;max-width:260px}.auth-form .btn{flex:none}.auth-box p{margin-bottom:8px}
+nav{display:flex;background:#fff;padding:0 28px;gap:8px;border-bottom:1px solid var(--line)}nav button{flex:1;padding:13px 10px;border:0;border-bottom:3px solid transparent;background:#fff;color:var(--muted);font-weight:650;font-size:17px}nav button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent);background:#faf1f2}main{padding:24px 28px 30px}.heading-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:16px}.heading-row h2{margin:0;font-size:24px}.heading-row p{margin:0}
+.layout{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);gap:20px;align-items:start}.column{display:grid;gap:16px;min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}label{display:block;font-weight:650;font-size:15px;margin-bottom:12px}input,select{width:100%;background:#fff;color:var(--ink);border:1px solid #bcb2b3;border-radius:7px;min-height:44px;padding:8px 10px;margin-top:5px}input:disabled,select:disabled{background:#f5f3f2}.form-actions{display:flex;gap:8px;flex-wrap:wrap}.result{border-left:4px solid var(--accent);margin-top:16px;background:#faf1f2;padding:16px;border-radius:5px;min-height:115px}.result p:last-child{margin-bottom:0}.result-number{font-size:44px;font-weight:780;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums;margin:5px 0 8px}.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.comparison-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}.comparison-item .result-label{font-size:13px;letter-spacing:0;text-transform:none}.comparison-item .result-number{font-size:36px}.comparison-item p{overflow-wrap:anywhere}.comparison-note{margin-top:8px;font-size:14px;color:var(--warn)}@media(max-width:375px){.comparison-grid{grid-template-columns:1fr}}.result-label{font-size:14px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}.error-text{color:var(--accent);font-weight:650}.note{border-left:3px solid #bb913e;background:#fff8e9;padding:10px 12px;border-radius:4px;font-size:14px;color:#664b18}.formula{font-size:18px;font-weight:650;color:var(--accent);font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:7px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 12px;border-bottom:1px solid #eee8e7;white-space:nowrap}th{position:sticky;top:0;background:#f2eeec;font-size:14px;color:#454040;z-index:1}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#faf7f6}tbody tr.selected{background:#f5dbe0;font-weight:700;color:#6b1421}tbody tr:last-child td{border-bottom:0}.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.section-title h2{margin-bottom:4px}.table-count{font-size:12px;color:var(--muted)}[hidden]{display:none!important}.foot{padding:0 28px 20px;font-size:13px;color:var(--muted)}
+@media(max-width:760px){.app{margin:0;width:100%;border-radius:0;border:0}.layout{grid-template-columns:1fr}header,main,.auth-box{padding:18px 16px}nav{padding:0 8px;gap:0}nav button{font-size:15px;padding:12px 5px}.card{padding:16px}.foot{padding:0 16px 18px}.table-wrap{max-height:380px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div><div class="brand">BC RAALTE 90</div><h1>Carambolehulp</h1></div>
+  <div class="auth-actions"><span id="connection" class="status" role="status">Verbinding maken met Firestore…</span><button class="btn secondary" id="reload" hidden>Tabellen vernieuwen</button></div>
+</header>
+<section class="auth-box" id="authBox" hidden aria-label="Inloggen">
+  <p>Log in met je bestaande BCR-beheeraccount om de moyennetabellen uit Firestore te laden.</p>
+  <form id="loginForm" class="auth-form">
+    <label>Gebruikersnaam<input id="username" autocomplete="username" required></label>
+    <label>Wachtwoord<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn" id="loginBtn" type="submit">Inloggen</button>
+  </form>
+  <div id="authMessage" role="alert" class="error-text"></div>
+</section>
+<nav role="tablist" aria-label="Biljartdiscipline">
+  <button role="tab" id="tab-libre" aria-controls="panel" aria-selected="true" data-discipline="libre">Libre</button>
+  <button role="tab" id="tab-bandstoten" aria-controls="panel" aria-selected="false" tabindex="-1" data-discipline="bandstoten">Bandstoten</button>
+  <button role="tab" id="tab-driebanden" aria-controls="panel" aria-selected="false" tabindex="-1" data-discipline="driebanden">Driebanden</button>
+</nav>
+<main id="panel" role="tabpanel" aria-labelledby="tab-libre">
+  <div class="heading-row"><h2 id="disciplineTitle">Libre</h2><p class="muted" id="tournamentTitle">Jan Verhoef Trofee</p></div>
+  <div class="layout">
+    <div class="column">
+      <section class="card" aria-labelledby="calcTitle">
+        <h2 id="calcTitle">Caramboles bepalen</h2>
+        <form id="calcForm">
+          <label id="methodLabel" hidden>Bekend moyenne<select id="method"></select></label>
+          <label id="moyLabel"><span id="moyCaption">Libre-moyenne</span>
+            <input id="moy" type="text" inputmode="decimal" placeholder="Bijv. 1,500" autocomplete="off" required aria-describedby="inputHint">
+          </label>
+          <p id="inputHint" class="muted">Gebruik een komma of punt en maximaal drie decimalen.</p>
+          <div class="form-actions"><button class="btn" type="submit">Berekenen</button><button type="button" class="btn secondary" id="clear">Wissen</button></div>
+        </form>
+        <div class="result" id="result" role="status" aria-live="polite"><div class="result-label">Te maken caramboles</div><p class="muted">Voer een moyenne in om het aantal te bepalen.</p></div>
+      </section>
+      <section class="card" id="formulaCard" hidden>
+        <h2>Omrekenformule</h2>
+        <div id="formulaContent"></div>
+      </section>
+    </div>
+    <div class="column">
+      <section class="card">
+        <div class="section-title"><h2 id="tableTitle">Moyennetabel libre</h2><span class="table-count" id="tableCount"></span></div>
+        <p class="muted">Bron: bestaande moyennetabellen in Firestore.</p>
+        <label>Moyennetabel<select id="tableSelect" disabled><option value="">Tabellen laden…</option></select></label>
+        <p class="muted" id="tableNote" role="status">Wachten op verbinding.</p>
+        <div class="table-wrap" id="dbWrap" hidden><table aria-label="Moyennetabel Firestore"><thead><tr><th>Van moyenne</th><th>Tot moyenne</th><th>Caramboles</th></tr></thead><tbody id="dbRows"></tbody></table></div>
+      </section>
+      <section class="card" id="conversionCard" hidden>
+        <h2 id="conversionTitle">Libre naar bandstoten</h2>
+        <p id="conversionNote" class="muted"></p>
+        <div class="table-wrap" id="conversionWrap" hidden><table aria-label="Omzettingstabel libre naar bandstoten"><thead><tr><th>Libre-moyenne</th><th>Caramboles</th></tr></thead><tbody id="conversionRows"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="foot">Testversie 0.2 · Alleen lezen uit Firestore; wijzigingen worden niet opgeslagen.</footer>
+</div>
+
+<script>
+"use strict";
+// Onafhankelijke rekenfuncties, gebaseerd op de actuele beheerapp (26-12-2026).
+const DISCIPLINES = {
+  libre:{title:"Libre",tournament:"Jan Verhoef Trofee", aliases:["libre","jan verhoef","jvt"]},
+  bandstoten:{title:"Bandstoten",tournament:"Harm Heemstra Trofee",aliases:["bandstoten","bandstoot","bandst","harm heemstra","hht"]},
+  driebanden:{title:"Driebanden",tournament:"Henk Valk Trofee",aliases:["driebanden","drieband","3banden","3 band","3b","henk valk","hvt"]}
+};
+const BANDSTOTEN_FROM_LIBRE=[
+ [0,.5,15],[.5,.7,17],[.7,.8,20],[.8,.9,22],[.9,1,25],[1,1.1,27],[1.1,1.25,30],[1.25,1.5,32],[1.5,1.75,35],[1.75,2.25,40],[2.25,2.75,45],[2.75,3.25,50],[3.25,4,55],[4,5,60],[5,6,65],[6,7,70],[7,8.5,75],[8.5,10,80],[10,Infinity,90]
+];
+function parseMoy(raw){
+  const s=String(raw).trim();
+  if(!/^(?:\d+(?:[.,]\d{1,3})?|[.,]\d{1,3})$/.test(s)) return null;
+  const n=Number(s.replace(",","."));
+  return Number.isFinite(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER/1000?n:null;
+}
+function numeric(v){if(v===null||v===undefined||String(v).trim()==="")return NaN;return Number(String(v).trim().replace(",","."));}
+function validateRows(rows){
+  if(!Array.isArray(rows)||!rows.length)return null;
+  const result=rows.map(r=>({van:numeric(r?.van),tot:numeric(r?.tot),car:numeric(r?.car)}));
+  if(result.some(r=>!Number.isFinite(r.van)||!Number.isFinite(r.tot)||!Number.isSafeInteger(r.car)||r.car<=0||r.van<0||r.tot<r.van))return null;
+  // De originele volgorde is bepalend voor de inclusieve bovengrens van de laatste rij.
+  return result;
+}
+function lookupCaramboles(moy,rows){
+  if(!Number.isFinite(moy)||moy<0||!rows)return null;
+  const index=rows.findIndex((r,i)=>moy>=r.van&&(i===rows.length-1?moy<=r.tot:moy<r.tot));
+  return index<0?null:{car:rows[index].car,index};
+}
+function libreToBand(moy){
+  if(!Number.isFinite(moy)||moy<0)return null;
+  const index=BANDSTOTEN_FROM_LIBRE.findIndex(([lo,hi],i)=>i===18?moy>10:moy>=lo&&(i===17?moy<=hi:moy<hi));
+  return index<0?null:{car:BANDSTOTEN_FROM_LIBRE[index][2],index};
+}
+function libreToBandMoy(moy){
+  // Goedgekeurde kwadratische regressie (18 datapunten, R² = 0,996843).
+  // Geen extrapolatie buiten het onderzochte bereik.
+  if(!Number.isFinite(moy)||moy<0.25||moy>9.25)return null;
+  // B = -0.032258 L² + 0.626697 L + 0.170731.
+  // Rekenen met de zes-decimale coëfficiënten als integers en exact
+  // afkappen op drie decimalen, conform de bestaande beheerapp.
+  const m=Math.round(moy*1000);
+  const numerator=-32258*m*m+626697000*m+170731000000;
+  return Math.floor(numerator/1000000000)/1000;
+}
+function libreToThree(moy){
+  if(!Number.isFinite(moy)||moy<0)return null;
+  // De parabool bereikt zijn maximum bij L=16,75. Daarboven geen advies.
+  if(moy>16.75)return null;
+  // Exacte integerrekening voor maximaal drie decimalen, zodat afkappen
+  // bij bijvoorbeeld 0,500 geen floating-point grensfout oplevert.
+  const m=Math.round(moy*1000);
+  const numerator=-2*m*m+67000*m+242000000;
+  return Math.floor(numerator/1000000)/1000;
+}
+const fmt=(n,d=3)=>Number(n).toFixed(d).replace(".",",");
+const $=id=>document.getElementById(id);
+let discipline="libre",tables=[],dbState="loading",selectedByDiscipline={},methods={},inputs={},highlight={};
+const titleOf=t=>String(t.name||t.naam||t.id);
+function normalized(s){return String(s).toLowerCase().replace(/[_-]/g," ").replace(/\s+/g," ").trim();}
+function matchesDiscipline(t,d){const str=normalized(titleOf(t)+" "+t.id);return DISCIPLINES[d].aliases.some(a=>str.includes(a));}
+function setConnection(message,state){$("connection").textContent=message;$("connection").className="status "+(state||"");}
+function setResult(label,number,details,error=false){
+  const result=$("result");result.replaceChildren();
+  const head=document.createElement("div");head.className="result-label";head.textContent=label;result.append(head);
+  if(number!==null){const value=document.createElement("div");value.className="result-number";value.textContent=number;result.append(value);}
+  for(const detail of details){const p=document.createElement("p");p.className=error?"error-text":"muted";p.textContent=detail;result.append(p);}
+}
+function setBandComparison(moy,tableMatch,estimatedMoy,formulaMatch,table){
+  const result=$("result");result.replaceChildren();
+  const head=document.createElement("div");head.className="result-label";head.textContent="Te maken caramboles bandstoten";result.append(head);
+  const input=document.createElement("p");input.className="muted";input.textContent="Libre-moyenne: "+fmt(moy);result.append(input);
+  const grid=document.createElement("div");grid.className="comparison-grid";
+  function item(label,number,details){
+    const wrapper=document.createElement("div");wrapper.className="comparison-item";
+    const title=document.createElement("div");title.className="result-label";title.textContent=label;wrapper.append(title);
+    const value=document.createElement("div");value.className="result-number";value.textContent=number===null?"—":String(number);wrapper.append(value);
+    details.forEach(text=>{const p=document.createElement("p");p.className="muted";p.textContent=text;wrapper.append(p);});
+    grid.append(wrapper);
+  }
+  item("Via omzettingstabel",tableMatch.car,["Vaste libre-bandstotentabel"]);
+  const formulaDetails=[];
+  if(estimatedMoy===null){
+    formulaDetails.push("Buiten het onderzochte bereik (0,250 – 9,250). Gebruik de vaste omzettingstabel.");
+  }else{
+    formulaDetails.push("Geschat bandstoten-moyenne: "+fmt(estimatedMoy));
+    if(!table?.validRows)formulaDetails.push("Laad en selecteer eerst een geldige moyennetabel uit Firestore.");
+    else if(!formulaMatch)formulaDetails.push("Geen passende regel in "+titleOf(table)+".");
+    else formulaDetails.push("Bron: "+titleOf(table)+(!matchesDiscipline(table,"bandstoten")?" (controleer discipline).":"."));
+  }
+  item("Via formule",formulaMatch?.car??null,formulaDetails);
+  result.append(grid);
+  if(formulaMatch){
+    const diff=formulaMatch.car-tableMatch.car;
+    const note=document.createElement("p");note.className=diff?"comparison-note":"muted";
+    note.textContent=diff===0?"Beide methoden adviseren hetzelfde aantal caramboles.":"Verschil: "+Math.abs(diff)+" carambole"+(Math.abs(diff)===1?"":"s")+". De formule adviseert "+(diff>0?"meer":"minder")+".";
+    result.append(note);
+  }
+}
+function emptyResult(){setResult("Te maken caramboles",null,["Voer een moyenne in om het aantal te bepalen."]);}
+function clearHighlights(){highlight={};document.querySelectorAll("tr.selected").forEach(el=>{el.classList.remove("selected");el.removeAttribute("aria-current");});}
+function resetResult(){clearHighlights();emptyResult();}
+function makeRows(tbody,data){
+  tbody.replaceChildren();data.forEach((cols,index)=>{const tr=document.createElement("tr");tr.dataset.index=index;cols.forEach(c=>{const td=document.createElement("td");td.textContent=c;tr.append(td);});tbody.append(tr);});
+}
+function getSelectedTable(){return tables.find(t=>t.id===$("tableSelect").value)||null;}
+function renderDropdown(){
+  const sel=$("tableSelect");sel.replaceChildren(new Option(dbState==="ready"?"Kies een moyennetabel":dbState==="loading"?"Tabellen laden…":"Geen tabellen beschikbaar",""));
+  const matching=tables.filter(t=>matchesDiscipline(t,discipline));
+  const others=tables.filter(t=>!matchesDiscipline(t,discipline));
+  for(const [label,list] of [["Passend op naam",matching],["Overige tabellen (controleer discipline)",others]]){
+    if(!list.length)continue;
+    const group=document.createElement("optgroup");group.label=label;
+    list.forEach(t=>group.append(new Option(titleOf(t),t.id)));sel.append(group);
+  }
+  const saved=selectedByDiscipline[discipline];
+  if(saved&&tables.some(t=>t.id===saved))sel.value=saved;
+  else if(saved===undefined&&matching.length===1){sel.value=matching[0].id;selectedByDiscipline[discipline]=sel.value;}
+  else sel.value="";
+  sel.disabled=dbState!=="ready"||!tables.length;
+  renderDbTable();
+}
+function renderDbTable(){
+  const table=getSelectedTable();
+  $("dbWrap").hidden=true;$("tableCount").textContent="";$("dbRows").replaceChildren();
+  if(dbState!=="ready"){
+    $("tableNote").textContent=dbState==="loading"?"Tabellen worden geladen.":dbState==="login"?"Log in om de Firestore-tabellen te raadplegen.":"De Firestore-tabellen zijn niet beschikbaar. Probeer opnieuw.";
+    return;
+  }
+  if(!tables.length){$("tableNote").textContent="Geen moyennetabellen gevonden in Firestore.";return;}
+  if(!table){$("tableNote").textContent="Selecteer de juiste moyennetabel voor "+DISCIPLINES[discipline].title.toLowerCase()+".";return;}
+  if(!table.validRows){$("tableNote").textContent="Deze tabel bevat geen bruikbare regels met van, tot en car.";return;}
+  $("tableNote").textContent="Geselecteerd: "+titleOf(table)+". Ondergrens inclusief; bovengrens exclusief, behalve de laatste rij.";
+  if(!matchesDiscipline(table,discipline))$("tableNote").textContent+=" Controleer of deze tabel bij de gekozen discipline hoort.";
+  $("tableCount").textContent=table.validRows.length+" regels";
+  makeRows($("dbRows"),table.validRows.map(r=>[fmt(r.van),fmt(r.tot),String(r.car)]));$("dbWrap").hidden=false;
+}
+function renderConversion(){
+  const conversion=$("conversionCard"),formula=$("formulaCard");
+  conversion.hidden=discipline==="libre";formula.hidden=discipline==="libre";
+  if(discipline==="libre")return;
+  $("conversionTitle").textContent="Libre naar "+DISCIPLINES[discipline].title.toLowerCase();
+  $("conversionWrap").hidden=discipline!=="bandstoten";
+  if(discipline==="bandstoten"){
+    $("conversionNote").textContent="Vaste clubtabel: ondergrens inclusief, bovengrens exclusief; precies 10,000 hoort bij 80 caramboles.";
+    makeRows($("conversionRows"),BANDSTOTEN_FROM_LIBRE.map(([lo,hi,car],i)=>[i===18?"> 10,000":fmt(lo)+" – "+fmt(hi),String(car)]));
+    $("formulaContent").innerHTML='<p class="formula">B = −0,032258L² + 0,626697L + 0,170731</p><p class="muted">L = libre-moyenne; B = geschat bandstoten-moyenne. B wordt afgekapt op drie decimalen en vervolgens opgezocht in de gekozen moyennetabel.</p><p class="note">Toepassingsbereik: 0,250 – 9,250 libre. Buiten dit bereik geldt alleen de vaste omzettingstabel. De formule is een schatting op basis van 18 datapunten (R² = 0,99684).</p>';
+  }else{
+    $("conversionNote").textContent="De afzonderlijke omzettingstabel van libre-moyenne naar driebanden-caramboles moet nog worden gemaakt. Je kunt wel de formule gebruiken in combinatie met de Firestore-tabel.";
+    $("formulaContent").innerHTML='<p class="formula">D = −0,002L² + 0,067L + 0,242</p><p class="muted">L = libre-moyenne; D = geschat driebanden-moyenne. D wordt afgekapt op drie decimalen en vervolgens opgezocht in de gekozen moyennetabel.</p><p class="note">Boven L = 16,750 loopt de formule terug. Totdat het geldige toepassingsbereik is vastgesteld, geeft de app daar geen advies. De formule is een schatting.</p>';
+  }
+}
+function methodOptions(){
+  const options=discipline==="libre"?[["direct","Libre-moyenne"]]:discipline==="bandstoten"?[["direct","Bandstoten-moyenne"],["libre-table","Libre-moyenne (tabel en formule)"]]:[["direct","Driebanden-moyenne"],["libre-formula","Libre-moyenne (formule)"]];
+  $("method").replaceChildren(...options.map(([value,label])=>new Option(label,value)));
+  $("method").value=methods[discipline]||"direct";$("methodLabel").hidden=discipline==="libre";
+  updateMoyCaption();
+}
+function updateMoyCaption(){$("moyCaption").textContent=$("method").value==="direct"?DISCIPLINES[discipline].title+"-moyenne":"Libre-moyenne";}
+function renderDiscipline(){
+  const d=DISCIPLINES[discipline];$("disciplineTitle").textContent=d.title;$("tournamentTitle").textContent=d.tournament;$("tableTitle").textContent="Moyennetabel "+d.title.toLowerCase();
+  document.querySelectorAll("[data-discipline]").forEach(b=>{const active=b.dataset.discipline===discipline;b.setAttribute("aria-selected",active?"true":"false");b.tabIndex=active?0:-1;});
+  $("panel").setAttribute("aria-labelledby","tab-"+discipline);methodOptions();$("moy").value=inputs[discipline]||"";renderDropdown();renderConversion();resetResult();
+}
+function selectDiscipline(next){if(!DISCIPLINES[next])return;inputs[discipline]=$("moy").value;methods[discipline]=$("method").value;discipline=next;renderDiscipline();}
+function markRow(id,index){const row=document.querySelector("#"+id+" tr[data-index='"+index+"']");if(row){row.classList.add("selected");row.setAttribute("aria-current","true");}}
+function calculate(){
+  clearHighlights();const moy=parseMoy($("moy").value);const method=$("method").value;
+  if(moy===null){setResult("Geen resultaat",null,["Voer een geldig, niet-negatief moyenne in met maximaal drie decimalen."],true);return;}
+  if(method==="libre-table"){
+    const match=libreToBand(moy);if(!match){setResult("Geen resultaat",null,["Geen passende regel gevonden."],true);return;}
+    const estimatedMoy=libreToBandMoy(moy);
+    const table=getSelectedTable();
+    const formulaMatch=estimatedMoy===null?null:lookupCaramboles(estimatedMoy,table?.validRows);
+    setBandComparison(moy,match,estimatedMoy,formulaMatch,table);
+    markRow("conversionRows",match.index);
+    if(formulaMatch)markRow("dbRows",formulaMatch.index);
+    return;
+  }
+  let usedMoy=moy,details=[];
+  if(method==="libre-formula"){
+    usedMoy=libreToThree(moy);
+    if(usedMoy===null){setResult("Geen betrouwbaar advies",null,["Libre-moyenne boven 16,750: de formule daalt buiten dit bereik."],true);return;}
+    details.push("Libre-moyenne: "+fmt(moy),"Geschat driebanden-moyenne: "+fmt(usedMoy)+" (afgekapt op drie decimalen).");
+  }else details.push(DISCIPLINES[discipline].title+"-moyenne: "+fmt(moy));
+  const table=getSelectedTable();
+  if(!table?.validRows){
+    setResult("Nog geen aantal caramboles",null,[...details,"Laad en selecteer eerst een geldige moyennetabel uit Firestore."]);return;
+  }
+  const match=lookupCaramboles(usedMoy,table.validRows);
+  if(!match){setResult("Geen passende tabelregel",null,[...details,"Dit moyenne valt buiten de bereiken in "+titleOf(table)+"."]);return;}
+  setResult("Te maken caramboles "+DISCIPLINES[discipline].title.toLowerCase(),match.car,[...details,"Bron: "+titleOf(table)+(!matchesDiscipline(table,discipline)?" (controleer discipline).":".")]);markRow("dbRows",match.index);
+}
+$("calcForm").addEventListener("submit",e=>{e.preventDefault();calculate();});
+$("clear").addEventListener("click",()=>{$("moy").value="";inputs[discipline]="";resetResult();$("moy").focus();});
+$("moy").addEventListener("input",resetResult);
+$("method").addEventListener("change",()=>{methods[discipline]=$("method").value;$("moy").value="";inputs[discipline]="";updateMoyCaption();resetResult();});
+$("tableSelect").addEventListener("change",()=>{selectedByDiscipline[discipline]=$("tableSelect").value;renderDbTable();resetResult();});
+document.querySelectorAll("[data-discipline]").forEach(b=>{b.addEventListener("click",()=>selectDiscipline(b.dataset.discipline));b.addEventListener("keydown",e=>{const keys=["ArrowLeft","ArrowRight","Home","End"];if(!keys.includes(e.key))return;e.preventDefault();const ds=Object.keys(DISCIPLINES),i=ds.indexOf(discipline);const next=e.key==="Home"?0:e.key==="End"?2:(i+(e.key==="ArrowLeft"?2:1))%3;selectDiscipline(ds[next]);$("tab-"+discipline).focus();});});
+const requested=new URLSearchParams(location.search).get("discipline")?.toLowerCase();
+if(requested&&Object.hasOwn(DISCIPLINES,requested))discipline=requested;
+renderDiscipline();
+</script>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAsg63E-lGgECsCxIfRJTFcTWB7LEGWNGc",
+  authDomain: "bcr-toernooi.firebaseapp.com",
+  projectId: "bcr-toernooi",
+  storageBucket: "bcr-toernooi.firebasestorage.app",
+  messagingSenderId: "856805712309",
+  appId: "1:856805712309:web:8adb4158d825630ce079fc",
+  measurementId: "G-ELH9TVY15L",
+};
+let auth,db,collection,getDocsFromServer,signInWithEmailAndPassword,requestGeneration=0;
+function resetDb(state){tables=[];dbState=state;renderDropdown();resetResult();}
+async function loadTables(user){
+  const generation=++requestGeneration;
+  $("reload").disabled=true;resetDb("loading");setConnection("Moyennetabellen laden…","");
+  try{
+    const snapshot=await getDocsFromServer(collection(db,"moyCarTables"));
+    if(generation!==requestGeneration||auth.currentUser?.uid!==user.uid)return;
+    tables=snapshot.docs.map(d=>({...d.data(),id:d.id})).map(t=>({...t,validRows:validateRows(t.rows)})).sort((a,b)=>titleOf(a).localeCompare(titleOf(b),"nl"));
+    dbState="ready";setConnection(tables.length?tables.length+" tabel"+(tables.length===1?"":"len")+" geladen uit Firestore":"Geen tabellen gevonden",tables.length?"ok":"warn");renderDropdown();
+  }catch(e){
+    if(generation!==requestGeneration)return;
+    console.error("Moyennetabellen laden:",e);
+    resetDb("error");setConnection(e.code==="permission-denied"?"Geen leesrechten voor moyCarTables.":"Firestore-tabellen konden niet worden geladen.","error");
+  }finally{if(generation===requestGeneration)$("reload").disabled=false;}
+}
+async function initialize(){
+  try{
+    const [appModule,firestoreModule,authModule]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js")
+    ]);
+    const app=appModule.initializeApp(firebaseConfig);db=firestoreModule.getFirestore(app);auth=authModule.getAuth(app);
+    ({collection,getDocsFromServer}=firestoreModule);({signInWithEmailAndPassword}=authModule);
+    authModule.onAuthStateChanged(auth,user=>{
+      ++requestGeneration;$("authMessage").textContent="";$("authBox").hidden=!!user;$("reload").hidden=!user;
+      if(user){$("password").value="";loadTables(user);}
+      else{resetDb("login");setConnection("Niet ingelogd voor Firestore","warn");}
+    },e=>{console.error("Firebase Auth:",e);resetDb("error");setConnection("Inlogstatus niet beschikbaar.","error");});
+  }catch(e){
+    console.error("Firebase SDK kon niet worden geladen:",e);resetDb("error");setConnection("Geen verbinding met Firebase. Controleer internet en herlaad de pagina.","error");
+  }
+}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!auth)return;
+  const user=$("username").value.trim().toLowerCase();
+  if(!/^[a-z0-9._-]+$/.test(user)){$("authMessage").textContent="Ongeldige gebruikersnaam.";return;}
+  $("loginBtn").disabled=true;$("authMessage").textContent="";
+  try{await signInWithEmailAndPassword(auth,user+"@bcr.local",$("password").value);$("password").value="";}
+  catch(e){console.error("Inloggen:",e);$("authMessage").textContent="Inloggen mislukt. Controleer je gegevens en verbinding.";}
+  finally{$("loginBtn").disabled=false;}
+});
+$("reload").addEventListener("click",()=>{if(auth?.currentUser)loadTables(auth.currentUser);});
+initialize();
+</script>
+</body>
+</html>
