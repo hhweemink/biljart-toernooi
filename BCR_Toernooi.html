@@ -4210,7 +4210,11 @@
           tournamentForm
             .querySelectorAll("input, select, textarea")
             .forEach((el) => {
-              if (el.id === "loadBtn") return;
+if (el.id === "tournamentSelect") {
+  el.disabled = !isManager;
+  el.classList.toggle("is-locked", !isManager);
+  return;
+}
               el.disabled = true;
               el.classList.add("is-locked");
             });
