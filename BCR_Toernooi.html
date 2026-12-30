@@ -1841,6 +1841,17 @@
     #bcr-toernooi-app #importParticipantsDialog input[type="checkbox"] { width: auto; min-width: 0; }
     #bcr-toernooi-app #importParticipantsDialog .app-modal-actions { flex-wrap: wrap; }
     #bcr-toernooi-app #importParticipantsDialog .import-msg { white-space: pre-line; overflow-wrap: anywhere; }
+    #bcr-toernooi-app #importParticipantsDialog .import-absent {
+      margin: 0 0 12px; padding: 10px 12px; border: 1px solid #ddd;
+      border-radius: 6px; background: #f7f7f7; overflow-wrap: anywhere;
+    }
+    #bcr-toernooi-app #importParticipantsDialog .import-absent.is-warning {
+      border-color: #b7791f; background: #fff4d9; color: #633b00;
+    }
+    #bcr-toernooi-app #importParticipantsDialog .import-absent ul {
+      margin: 6px 0; padding-left: 24px; max-height: 150px; overflow-y: auto;
+    }
+    #bcr-toernooi-app #importParticipantsDialog .import-absent p { margin: 6px 0 0; }
     #bcr-toernooi-app dialog.app-modal[open] { display: flex; flex-direction: column; animation: bcrModalIn 0.16s ease-out; }
     @keyframes bcrModalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
     #bcr-toernooi-app .app-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--kleur-rand, #e5dcda); }
@@ -2291,6 +2302,7 @@
             <div class="app-modal-body">
               <p id="importParticipantsContext"></p>
               <p id="importParticipantsSummary" role="status"></p>
+              <div id="importParticipantsAbsent" class="import-absent" role="status"></div>
               <label class="import-filter">
                 <input type="checkbox" id="importParticipantsMissing" />
                 Toon alleen nieuwe deelnemers zonder geldig aantal caramboles
@@ -3515,7 +3527,7 @@
           <details name="info-spelers">
             <summary><strong>Deelnemers importeren uit het inschrijfsysteem</strong></summary>
             <p>Klik op <span class="btn btn-secondary help-inline-btn"><span aria-hidden="true">📥</span> Deelnemers importeren</span> en selecteer de CSV-export met Naam, Telefoonnummer, E-mailadres en Spid (lidnummer).</p>
-            <p>Controleer de voorstellen voor te maken caramboles uit de twee gekoppelde eerdere edities. Pas de voorstellen zo nodig aan. Als er geen voorstel beschikbaar is, mag je het aantal leeg laten en na de import via Speler bewerken aanvullen. De reden wordt als opmerking opgeslagen. Bestaande deelnemers worden niet opnieuw toegevoegd. Je kunt deelnemers deselecteren. Pas na klikken op Importeren worden de geselecteerde deelnemers opgeslagen.</p>
+            <p>Controleer de voorstellen voor te maken caramboles uit de twee gekoppelde eerdere edities. Pas de voorstellen zo nodig aan. Als er geen voorstel beschikbaar is, mag je het aantal leeg laten en na de import via Speler bewerken aanvullen. De reden wordt als opmerking opgeslagen. Bestaande deelnemers worden niet opnieuw toegevoegd. Spelers die al in het toernooi staan maar niet in het importbestand voorkomen, worden apart gemeld als mogelijke uitschrijvingen. Controleer deze namen zelf; er wordt niemand automatisch verwijderd. Je kunt deelnemers deselecteren. Pas na klikken op Importeren worden de geselecteerde deelnemers opgeslagen.</p>
             <p>Dit kan alleen zolang de deelnemerslijst niet definitief is en er nog geen poules bestaan.</p>
           </details>
           <hr>
@@ -5563,6 +5575,55 @@ if (el.id === "tournamentSelect") {
       );
     }
 
+    function participantsAbsentFromImport(rows, existing) {
+      // Vergelijk met het hele bestand, ook met bestaande, geblokkeerde
+      // en niet-geselecteerde deelnemers. Gebruik naam of lidnummer.
+      const names = new Set(), numbers = new Set();
+      for (const row of rows) {
+        const name = participantImportNameKey(row.naam);
+        const originalName = participantImportNameKey(row.rawName);
+        if (name) names.add(name);
+        if (originalName) names.add(originalName);
+        if (row.lidnummer) numbers.add(row.lidnummer);
+      }
+      return existing.filter(player => {
+        const name = participantImportNameKey(player.naam);
+        const number = participantImportNumber(player.lidnummer);
+        return !(name && names.has(name)) && !(number && numbers.has(number));
+      }).sort((a, b) => String(a.naam || "").localeCompare(String(b.naam || ""), "nl", { sensitivity: "base" }));
+    }
+
+    function showParticipantsAbsent(rows, existing) {
+      const absent = participantsAbsentFromImport(rows, existing);
+      const hasProblems = rows.some(row => row.problem);
+      const notice = document.getElementById("importParticipantsAbsent");
+      notice.replaceChildren();
+      notice.classList.toggle("is-warning", absent.length > 0 || hasProblems);
+      const heading = document.createElement("strong");
+      heading.textContent = absent.length
+        ? "Let op: " + absent.length + " bestaande speler(s) ontbreken in het importbestand (mogelijke uitschrijvingen)."
+        : "Geen bestaande spelers die ontbreken in het importbestand.";
+      notice.append(heading);
+      if (absent.length) {
+        const list = document.createElement("ul");
+        for (const player of absent) {
+          const item = document.createElement("li");
+          item.textContent = (player.naam || "(naam ontbreekt)") +
+            (player.lidnummer ? " (lidnr. " + player.lidnummer + ")" : "");
+          list.append(item);
+        }
+        notice.append(list);
+        const explanation = document.createElement("p");
+        explanation.textContent = "Controleer of deze spelers zich hebben uitgeschreven. Zij blijven op de spelerslijst staan; verwijder ze zo nodig zelf via het tabblad Spelers.";
+        notice.append(explanation);
+      }
+      if (hasProblems) {
+        const explanation = document.createElement("p");
+        explanation.textContent = "Let op: het bestand bevat ongeldige regels. Controleer deze voordat je conclusies trekt over uitschrijvingen.";
+        notice.append(explanation);
+      }
+    }
+
     function prepareParticipantsImport(parsed, existing) {
       const rows = parsed.map(row => {
         if (row.problem) return { ...row, blocked: row.problem };
@@ -5679,6 +5740,7 @@ if (el.id === "tournamentSelect") {
       document.getElementById("importParticipantsContext").textContent =
         (state.tournament.naam || id) + " · " + file.name + " — Controleer de voorstellen. Deelnemers zonder voorstel kun je ook zonder caramboles importeren en later aanvullen.";
       importParticipantsMissing.checked = false;
+      showParticipantsAbsent(rows, state.players);
       importParticipantsRows.replaceChildren();
       setParticipantsImportMessage("");
       for (const row of rows) {
@@ -5749,6 +5811,7 @@ if (el.id === "tournamentSelect") {
     importParticipantsDialog.addEventListener("close", () => {
       participantsImport = null;
       importParticipantsRows.replaceChildren();
+      document.getElementById("importParticipantsAbsent").replaceChildren();
     });
 
     function participantImportPayload(row) {
